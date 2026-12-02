@@ -1,4 +1,4 @@
-# Kompta — Prototype d’exports SIMPL marocains
+# MK — Prototype d’exports SIMPL marocains
 
 Local prototype for SIMPL-TVA, SIMPL-IR, and SIMPL-IS data preparation.
 It includes project-defined validation and XML generation, but its schemas
@@ -8,7 +8,7 @@ and output formats have not been verified against official DGI materials.
 
 1. **Install Python 3.10 or newer** if you don't have it: [python.org/downloads](https://www.python.org/downloads/)
    (on Windows, tick "Add Python to PATH" during install).
-2. **Open a terminal in this folder** (`kompta_tax_export/`):
+2. **Open a terminal in this folder** (`mk_tax_export/`):
    - Windows: open the folder in File Explorer, type `cmd` in the address bar, press Enter.
    - Mac: right-click the folder → "New Terminal at Folder" (or open Terminal and `cd` into it).
 3. **Install the dependencies** (only needed once):
@@ -20,15 +20,15 @@ and output formats have not been verified against official DGI materials.
    python run.py
    ```
    Leave this terminal window open — it's your backend server. You'll see
-   `Kompta tax engine starting at http://127.0.0.1:8000`.
+   `MK tax engine starting at http://127.0.0.1:8000`.
 5. **Open `index.html`** (double-click it, or drag it into your browser).
    Go to **Traitements → Déclaration TVA + RAS**, then click
    **"Exporter déclaration"**. The page calls the local Python engine.
    Generated XML files are not DGI-ready.
 
-On Windows, double-click `StartKompta.bat` in this `Kompta` folder to start
+On Windows, double-click `StartMK.bat` in this `MK` folder to start
 the backend and open this folder's `index.html`. The older sibling
-`kompta1\StartKompta.bat` redirects to this launcher.
+`mk1\StartMK.bat` redirects to this launcher.
 
 ### VS Code Live Server
 
@@ -41,13 +41,13 @@ If Live Server uses another loopback URL, set that exact origin before
 starting the backend in PowerShell:
 
 ```powershell
-$env:KOMPTA_DEV_CORS_ORIGINS = "http://localhost:5500"
+$env:MK_DEV_CORS_ORIGINS = "http://localhost:5500"
 python run.py
 ```
 
 Only explicit HTTP origins on `localhost` or `127.0.0.1` with a port are
 accepted. Wildcards and LAN addresses are rejected. If launching the ASGI
-app directly in a production context, leave `KOMPTA_DEV_CORS_ORIGINS`
+app directly in a production context, leave `MK_DEV_CORS_ORIGINS`
 unset; the default remains `file://` (`Origin: null`) only.
 
 To verify, open the page at the exact configured URL, open developer tools,
@@ -109,7 +109,7 @@ Some sample identifiers resemble real identifiers; that does not make them
 valid taxpayer data. The app does not yet provide a complete production
 client/exercise onboarding workflow.
 
-Two other things the export currently defaults, since Kompta doesn't
+Two other things the export currently defaults, since MK doesn't
 track them per-invoice yet:
 - **Mode de paiement**: defaulted to `VIREMENT` for every line.
 - **Date de paiement**: defaulted to the invoice date (no separate
@@ -156,7 +156,7 @@ project-defined and is not a substitute for official tax rules.
 ## Structure
 
 ```
-kompta_tax_export/
+mk_tax_export/
 ├── core/
 │   ├── models.py                 # Pydantic models: DeductionLine, ReleveDeductions,
 │   │                              # SalarieLine, Etat9421
@@ -194,7 +194,7 @@ kompta_tax_export/
 ├── app.js                        # Extracted interface behavior
 ├── cgnc_standard_accounts.json   # Official CGNC chart — single source of truth
 ├── cgnc_supplement_accounts.json # Documented additions missing from the dataset (3455, 4455)
-├── kompta.sqlite3                # Local accounting database; keep private
+├── mk.sqlite3                # Local accounting database; keep private
 ├── requirements.txt              # Runtime dependencies
 └── requirements-dev.txt          # Runtime + pytest/pyflakes
 ```
@@ -260,7 +260,7 @@ python run.py             # binds to 127.0.0.1:8000
 
 ## Local security and persisted data
 
-Kompta currently has a **single local owner**, not authenticated user
+MK currently has a **single local owner**, not authenticated user
 accounts. `run.py` binds the API to `127.0.0.1`; CORS allows only the
 `null` origin used when opening the standalone `index.html` file. CORS is
 not authentication. Client and exercise fields identify a local data scope,
@@ -270,8 +270,8 @@ use all dossiers in this local database. Do not bind the API to a LAN or
 public interface. Multi-user use requires authenticated identities and a
 server-owned client/exercise ownership registry, neither of which exists.
 
-The database defaults to `<project folder>/kompta.sqlite3`, independent of
-the shell's current directory. Set `KOMPTA_DATABASE_PATH` to an absolute
+The database defaults to `<project folder>/mk.sqlite3`, independent of
+the shell's current directory. Set `MK_DATABASE_PATH` to an absolute
 path to move it; relative overrides are resolved from the project folder.
 The journal and OCR services create missing tables at startup. The OCR
 migration adds `extracted_json` when absent and preserves existing rows;
@@ -295,25 +295,25 @@ filename for each backup so an earlier backup is not overwritten. For the
 default location, from the project folder run:
 
 ```powershell
-$backup = "kompta-backup-$(Get-Date -Format yyyyMMdd-HHmmss).sqlite3"
-python -c "import sqlite3,sys; source=sqlite3.connect('kompta.sqlite3'); target=sqlite3.connect(sys.argv[1]); source.backup(target); target.close(); source.close()" $backup
+$backup = "mk-backup-$(Get-Date -Format yyyyMMdd-HHmmss).sqlite3"
+python -c "import sqlite3,sys; source=sqlite3.connect('mk.sqlite3'); target=sqlite3.connect(sys.argv[1]); source.backup(target); target.close(); source.close()" $backup
 ```
 
 The SQLite backup API is preferable to copying a database while it is in
 use. Store backups securely because they contain accounting documents and
-financial data. To restore the default database, stop Kompta, then run this
+financial data. To restore the default database, stop MK, then run this
 from the project folder with the intended backup filename:
 
 ```powershell
-$db = Join-Path $PWD "kompta.sqlite3"
-$backup = (Resolve-Path ".\kompta-backup-YYYYMMDD-HHMMSS.sqlite3").Path
+$db = Join-Path $PWD "mk.sqlite3"
+$backup = (Resolve-Path ".\mk-backup-YYYYMMDD-HHMMSS.sqlite3").Path
 Copy-Item $db "$db.before-restore-$(Get-Date -Format yyyyMMdd-HHmmss)"
 Copy-Item $backup $db -Force
 ```
 
 For a configured database, set `$db` to that exact path before running the
 commands. The first copy preserves the current database; verify both paths
-before the explicit replacement. Restart Kompta and confirm expected
+before the explicit replacement. Restart MK and confirm expected
 records are present. `localStorage` values must be backed up separately
 from the browser profile if they matter.
 

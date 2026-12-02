@@ -50,7 +50,7 @@ for off in official:
             already_present.append({
                 "code": code,
                 "official_label": off_label,
-                "kompta_label": ex_labels[0],
+                "mk_label": ex_labels[0],
                 "printed_page": page,
                 "classe": classe
             })
@@ -59,7 +59,7 @@ for off in official:
             needs_review.append({
                 "code": code,
                 "official_label": off_label,
-                "kompta_label": " / ".join(ex_labels),
+                "mk_label": " / ".join(ex_labels),
                 "printed_page": page,
                 "classe": classe,
                 "reason": "Libellé différent ou variante d'intitulé"
@@ -75,7 +75,7 @@ for off in official:
 print(f"Comparison Summary:")
 print(f"- Already present (exact/matching label): {len(already_present)}")
 print(f"- Needs review (code exists but label difference): {len(needs_review)}")
-print(f"- Missing (not in Kompta): {len(missing)}")
+print(f"- Missing (not in MK): {len(missing)}")
 print(f"Total official accounts: {len(official)}")
 
 with (DATA_DIR / "comparison_result.json").open("w", encoding="utf-8") as f:

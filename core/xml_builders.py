@@ -2,7 +2,7 @@
 XML builders for SIMPL-TVA (Relevé des Déductions) and SIMPL-IR (État 9421).
 
 IMPORTANT: The tag names, ordering, and namespace below follow the
-structure described in the Kompta feature spec (mirroring the public
+structure described in the MK feature spec (mirroring the public
 description of the DGI "cahier des charges"). Anthropic/Claude does not
 have access to the real, current DGI XSD files, so before this goes to
 production you MUST:

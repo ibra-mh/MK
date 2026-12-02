@@ -8,8 +8,8 @@ __pycache__/
 .DS_Store
 
 # Local accounting data; the PCGE catalog is re-seeded from cgnc_standard_accounts.json
-kompta.sqlite3
-kompta.sqlite3-shm
-kompta.sqlite3-wal
+mk.sqlite3
+mk.sqlite3-shm
+mk.sqlite3-wal
 
 

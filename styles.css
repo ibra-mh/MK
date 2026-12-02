@@ -249,7 +249,7 @@ input.acct-error { border-color:var(--danger) !important; background:#FEE2E2 !im
 #entry-table .debit-input, #entry-table .credit-input { text-align:right; }
 #entry-table .account-general.account-class-6, #entry-table .account-general.account-class-7 { font-weight:700; }
 
-/* Force Kompta Theme on Journal Saisie Table */
+/* Force MK Theme on Journal Saisie Table */
 #entry-table, table.saisie-table {
   width:100% !important;
   border-collapse:separate !important;

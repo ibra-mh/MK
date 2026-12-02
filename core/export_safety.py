@@ -24,5 +24,5 @@ def require_demo_export(demo_only: bool) -> None:
 def safety_download_headers(filename: str) -> dict[str, str]:
     return {
         "Content-Disposition": f'attachment; filename="{filename}"',
-        "X-Kompta-Export-Status": EXPORT_SAFETY_HEADER,
+        "X-MK-Export-Status": EXPORT_SAFETY_HEADER,
     }

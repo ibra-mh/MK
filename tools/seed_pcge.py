@@ -219,7 +219,7 @@ def main() -> None:
     parser.add_argument("--pdf", required=True, help="Path to the official PCGE PDF")
     parser.add_argument(
         "--database",
-        default=str(PROJECT_ROOT / "kompta.sqlite3"),
+        default=str(PROJECT_ROOT / "mk.sqlite3"),
         help="SQLite database to seed (default: project database)",
     )
     args = parser.parse_args()

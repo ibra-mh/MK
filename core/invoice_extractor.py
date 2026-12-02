@@ -1,4 +1,4 @@
-"""Invoice text extraction and rule-based parsing engine for Kompta.
+"""Invoice text extraction and rule-based parsing engine for MK.
 
 Extracts text from PDF documents using pypdf and applies robust heuristics
 to detect Moroccan invoice metadata:

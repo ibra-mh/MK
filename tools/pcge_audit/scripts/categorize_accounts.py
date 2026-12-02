@@ -39,16 +39,16 @@ for off in official:
     classe = off["classe"]
 
     if c in existing_map:
-        kompta_labels = existing_map[c]
+        mk_labels = existing_map[c]
         # check match
         is_match = False
-        for kl in kompta_labels:
+        for kl in mk_labels:
             if clean_txt(kl) == clean_txt(l_off):
                 is_match = True
                 already_present.append({
                     "code": c,
                     "official_label": l_off,
-                    "kompta_label": kl,
+                    "mk_label": kl,
                     "printed_page": page,
                     "classe": classe
                 })
@@ -58,7 +58,7 @@ for off in official:
             needs_review.append({
                 "code": c,
                 "official_label": l_off,
-                "kompta_label": " | ".join(kompta_labels),
+                "mk_label": " | ".join(mk_labels),
                 "printed_page": page,
                 "classe": classe
             })
@@ -73,7 +73,7 @@ for off in official:
 print(f"Total Official: {len(official)}")
 print(f"Already Present (exact / standard accent match): {len(already_present)}")
 print(f"Needs Review (code exists, label difference): {len(needs_review)}")
-print(f"Missing (not in Kompta): {len(missing)}")
+print(f"Missing (not in MK): {len(missing)}")
 
 with (DATA_DIR / "audit_categorized.json").open("w", encoding="utf-8") as f:
     json.dump({

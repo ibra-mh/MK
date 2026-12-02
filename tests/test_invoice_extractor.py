@@ -11,7 +11,7 @@ from core.ocr_service import OcrDocumentStore
 import core.ocr_service as ocr_service
 
 
-SAMPLE_RECEIPT_PATH = Path(__file__).parent / "fixtures" / "kompta_sample_payment_receipt.pdf"
+SAMPLE_RECEIPT_PATH = Path(__file__).parent / "fixtures" / "mk_sample_payment_receipt.pdf"
 SAMPLE_INVOICE_PATH = Path(__file__).parent / "fixtures" / "FA048591.pdf"
 FICTIVE_OCR_TEXT_PATH = Path(__file__).parent / "fixtures" / "facture_fictive_test_ocr.txt"
 MOROCCAN_OCR_PDF_PATH = Path(__file__).parent / "fixtures" / "Facture_fictive_test_OCR.pdf"
@@ -47,7 +47,7 @@ class TestInvoiceExtractionRealSamples:
         text = extract_text_from_pdf(content)
         assert "Atlas Fournitures SARL" in text
 
-        # Disambiguate against active client's ICE (Kompta Services SARL ICE = 002345678901234)
+        # Disambiguate against active client's ICE (MK Services SARL ICE = 002345678901234)
         extracted = parse_invoice_text(text, active_client_ice="002345678901234")
 
         assert extracted.supplier == "Atlas Fournitures SARL"

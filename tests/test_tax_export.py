@@ -53,17 +53,17 @@ SCHEMA_IR = "schemas/etat_9421.xsd"
 
 class TestStorageConfiguration:
     def test_default_database_location_is_independent_of_working_directory(self, monkeypatch):
-        monkeypatch.delenv("KOMPTA_DATABASE_PATH", raising=False)
-        assert resolve_database_path() == PROJECT_ROOT / "kompta.sqlite3"
+        monkeypatch.delenv("MK_DATABASE_PATH", raising=False)
+        assert resolve_database_path() == PROJECT_ROOT / "mk.sqlite3"
 
     def test_relative_database_override_is_resolved_from_project_root(self, monkeypatch):
-        monkeypatch.setenv("KOMPTA_DATABASE_PATH", "data/local.sqlite3")
+        monkeypatch.setenv("MK_DATABASE_PATH", "data/local.sqlite3")
         assert resolve_database_path() == PROJECT_ROOT / "data" / "local.sqlite3"
 
 
 class TestLocalSecurity:
     def test_journal_endpoint_replaces_client_supplied_audit_actor(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("KOMPTA_DATABASE_PATH", str(tmp_path / "api-test.sqlite3"))
+        monkeypatch.setenv("MK_DATABASE_PATH", str(tmp_path / "api-test.sqlite3"))
         import api
 
         captured = {}
@@ -86,8 +86,8 @@ class TestLocalSecurity:
         assert captured["request"].user_id == "local-owner"
 
     def test_live_server_get_and_export_preflight_allow_exact_origin(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("KOMPTA_DATABASE_PATH", str(tmp_path / "cors-test.sqlite3"))
-        monkeypatch.setenv("KOMPTA_DEV_CORS_ORIGINS", "http://127.0.0.1:5500")
+        monkeypatch.setenv("MK_DATABASE_PATH", str(tmp_path / "cors-test.sqlite3"))
+        monkeypatch.setenv("MK_DEV_CORS_ORIGINS", "http://127.0.0.1:5500")
         import main
         from importlib import reload
         from fastapi.middleware.cors import CORSMiddleware
@@ -96,7 +96,7 @@ class TestLocalSecurity:
         cors = next(item for item in app.user_middleware if item.cls is CORSMiddleware)
         assert cors.kwargs["allow_origins"] == ["null", "http://127.0.0.1:5500"]
         assert cors.kwargs["allow_methods"] == ["GET", "POST", "PUT"]
-        assert cors.kwargs["expose_headers"] == ["Content-Disposition", "X-Kompta-Export-Status"]
+        assert cors.kwargs["expose_headers"] == ["Content-Disposition", "X-MK-Export-Status"]
         assert "*" not in cors.kwargs["allow_origins"]
 
         async def send_request(method, path, origin, preflight_method=None, request_headers=None):
@@ -145,8 +145,8 @@ class TestLocalSecurity:
         assert denied_status == 400
 
     def test_production_cors_default_remains_file_origin_only(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("KOMPTA_DATABASE_PATH", str(tmp_path / "production-cors.sqlite3"))
-        monkeypatch.delenv("KOMPTA_DEV_CORS_ORIGINS", raising=False)
+        monkeypatch.setenv("MK_DATABASE_PATH", str(tmp_path / "production-cors.sqlite3"))
+        monkeypatch.delenv("MK_DEV_CORS_ORIGINS", raising=False)
         import main
         from importlib import reload
         from fastapi.middleware.cors import CORSMiddleware
@@ -158,10 +158,10 @@ class TestLocalSecurity:
     def test_dev_cors_rejects_wildcard_and_non_loopback_origin(self, monkeypatch):
         import main
 
-        monkeypatch.setenv("KOMPTA_DEV_CORS_ORIGINS", "*")
+        monkeypatch.setenv("MK_DEV_CORS_ORIGINS", "*")
         with pytest.raises(ValueError, match="exact http://localhost"):
             main.local_development_origins()
-        monkeypatch.setenv("KOMPTA_DEV_CORS_ORIGINS", "http://192.168.1.25:5500")
+        monkeypatch.setenv("MK_DEV_CORS_ORIGINS", "http://192.168.1.25:5500")
         with pytest.raises(ValueError, match="exact http://localhost"):
             main.local_development_origins()
 
@@ -1044,7 +1044,7 @@ class TestExportService:
     def test_tva_excel_contains_tables_totals_and_summary(self):
         request = ExcelExportRequest(
             dossierId="C001",
-            companyName="SARL Kompta",
+            companyName="SARL MK",
             regime="Encaissement",
             tvaCollectee=Decimal("500"),
             ventes=[{
@@ -1219,7 +1219,7 @@ class TestSimplExportSafetyGate:
             (api.export_simpl_is, is_request, "SIMPL_IS_2026.xml"),
         ):
             response = export(payload)
-            assert response.headers["x-kompta-export-status"] == EXPORT_SAFETY_HEADER
+            assert response.headers["x-mk-export-status"] == EXPORT_SAFETY_HEADER
             assert f'filename="{expected}"' in response.headers["content-disposition"]
 
     def test_excel_route_remains_available_without_simpl_demo_marker(self):

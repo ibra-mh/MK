@@ -13,14 +13,14 @@ from fastapi.staticfiles import StaticFiles
 from api import accounts_router, clients_router, export_portfolio_tva_excel, export_tva_excel, ocr_router, router as exports_router
 from api import compute_liasse_endpoint, export_simpl_is, list_journal_audit, list_journal_entries, post_journal_entry, reverse_journal_entry, save_journal_draft
 
-app = FastAPI(title="Kompta - DGI SIMPL Export Engine")
+app = FastAPI(title="MK - DGI SIMPL Export Engine")
 app.add_api_route("/api/journal-entries", list_journal_entries, methods=["GET"])
 app.add_api_route("/api/journal-audit", list_journal_audit, methods=["GET"], tags=["journal"])
 app.add_api_route("/api/journal-drafts", save_journal_draft, methods=["POST"], tags=["journal"])
 
 
 def local_development_origins() -> list[str]:
-    configured = os.environ.get("KOMPTA_DEV_CORS_ORIGINS", "")
+    configured = os.environ.get("MK_DEV_CORS_ORIGINS", "")
     origins = [origin.strip() for origin in configured.split(",") if origin.strip()]
     for origin in origins:
         parsed = urlsplit(origin)
@@ -40,7 +40,7 @@ def local_development_origins() -> list[str]:
             or parsed.fragment
         ):
             raise ValueError(
-                "KOMPTA_DEV_CORS_ORIGINS accepts only exact http://localhost or "
+                "MK_DEV_CORS_ORIGINS accepts only exact http://localhost or "
                 "http://127.0.0.1 origins with an explicit port"
             )
     return list(dict.fromkeys(origins))
@@ -52,21 +52,21 @@ app.add_middleware(
     allow_origins=["null", *local_development_origins()],
     allow_methods=["GET", "POST", "PUT"],
     allow_headers=[
-        "Content-Type", "X-Kompta-Client-Id", "X-Kompta-Year",
-        "X-Kompta-Filename", "X-Kompta-Client-Ice", "ngrok-skip-browser-warning",
+        "Content-Type", "X-MK-Client-Id", "X-MK-Year",
+        "X-MK-Filename", "X-MK-Client-Ice", "ngrok-skip-browser-warning",
     ],
-    expose_headers=["Content-Disposition", "X-Kompta-Export-Status"],
+    expose_headers=["Content-Disposition", "X-MK-Export-Status"],
 )
 
 
 def load_basic_auth() -> tuple[bytes, bytes] | None:
-    configured = os.environ.get("KOMPTA_BASIC_AUTH", "")
-    required = os.environ.get("KOMPTA_REQUIRE_AUTH") == "1"
+    configured = os.environ.get("MK_BASIC_AUTH", "")
+    required = os.environ.get("MK_REQUIRE_AUTH") == "1"
     if not configured and not required:
         return None
     username, separator, password = configured.partition(":")
     if not separator or not username or not password:
-        raise RuntimeError("KOMPTA_BASIC_AUTH must be set as 'username:password'")
+        raise RuntimeError("MK_BASIC_AUTH must be set as 'username:password'")
     return username.encode("utf-8"), password.encode("utf-8")
 
 
@@ -95,7 +95,7 @@ async def require_basic_auth(request: Request, call_next):
         return await call_next(request)
     return Response(
         "Authentication required", status_code=401,
-        headers={"WWW-Authenticate": 'Basic realm="Kompta", charset="UTF-8"'},
+        headers={"WWW-Authenticate": 'Basic realm="MK", charset="UTF-8"'},
     )
 
 app.include_router(exports_router)
@@ -117,7 +117,7 @@ def health():
     return {"status": "ok"}
 
 
-# Explicit routes only: mounting the project root would expose kompta.sqlite3.
+# Explicit routes only: mounting the project root would expose mk.sqlite3.
 WEB_ROOT = Path(__file__).resolve().parent
 
 

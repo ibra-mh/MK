@@ -1,4 +1,4 @@
-"""Append-only journal posting service for Kompta.
+"""Append-only journal posting service for MK.
 
 The browser may prepare a draft, but only this module can allocate numbers and
 persist a posted entry. SQLite transactions are serialized with BEGIN IMMEDIATE;

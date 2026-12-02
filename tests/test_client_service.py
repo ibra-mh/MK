@@ -17,7 +17,7 @@ def client_request(name="SARL Réelle"):
 
 
 def test_real_client_and_fiscal_year_round_trip(tmp_path):
-    repository = ClientRepository(tmp_path / "kompta.sqlite3")
+    repository = ClientRepository(tmp_path / "mk.sqlite3")
 
     created = repository.create_client(client_request())
     assert created["isDemo"] is False
@@ -32,12 +32,12 @@ def test_real_client_and_fiscal_year_round_trip(tmp_path):
 
     assert repository.list_clients(include_demo=False) == [updated]
 
-    restarted_repository = ClientRepository(tmp_path / "kompta.sqlite3")
+    restarted_repository = ClientRepository(tmp_path / "mk.sqlite3")
     assert restarted_repository.list_clients(include_demo=False) == [updated]
 
 
 def test_fiscal_year_save_is_upsert(tmp_path):
-    repository = ClientRepository(tmp_path / "kompta.sqlite3")
+    repository = ClientRepository(tmp_path / "mk.sqlite3")
     created = repository.create_client(client_request())
 
     repository.save_fiscal_year(created["id"], FiscalYearUpsert(year=2026, status="open"))
@@ -49,7 +49,7 @@ def test_fiscal_year_save_is_upsert(tmp_path):
 
 
 def test_demo_records_are_excluded_from_real_client_listing(tmp_path):
-    repository = ClientRepository(tmp_path / "kompta.sqlite3")
+    repository = ClientRepository(tmp_path / "mk.sqlite3")
     real = repository.create_client(client_request())
     now = repository._now()
     with repository._connect() as db:
@@ -69,7 +69,7 @@ def test_demo_records_are_excluded_from_real_client_listing(tmp_path):
 
 
 def test_duplicate_real_ice_is_rejected_without_overwriting_existing_client(tmp_path):
-    repository = ClientRepository(tmp_path / "kompta.sqlite3")
+    repository = ClientRepository(tmp_path / "mk.sqlite3")
     first = repository.create_client(client_request("Premier client"))
 
     with pytest.raises(sqlite3.IntegrityError):

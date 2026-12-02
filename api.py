@@ -141,11 +141,11 @@ async def upload_ocr_document(
 ):
     """Retain a validated source document for review; OCR is never posted automatically."""
     try:
-        client_id = request.headers.get("x-kompta-client-id", "")
-        year = int(request.headers.get("x-kompta-year", "0"))
-        filename = request.headers.get("x-kompta-filename", "")
+        client_id = request.headers.get("x-mk-client-id", "")
+        year = int(request.headers.get("x-mk-year", "0"))
+        filename = request.headers.get("x-mk-filename", "")
         mime_type = request.headers.get("content-type", "")
-        client_ice = request.headers.get("x-kompta-client-ice")
+        client_ice = request.headers.get("x-mk-client-ice")
         content = await request.body()
         return ocr_store.upload(client_id, year, filename, mime_type, content, active_client_ice=client_ice)
     except (TypeError, ValueError) as error:

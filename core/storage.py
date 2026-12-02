@@ -1,4 +1,4 @@
-"""Shared location and connection settings for Kompta's local SQLite store."""
+"""Shared location and connection settings for MK's local SQLite store."""
 from __future__ import annotations
 
 import os
@@ -18,11 +18,11 @@ def resolve_database_path(database: str | Path | None = None) -> Path:
     if database is not None:
         return Path(database).expanduser().resolve()
 
-    configured = os.environ.get("KOMPTA_DATABASE_PATH")
+    configured = os.environ.get("MK_DATABASE_PATH")
     if configured:
         path = Path(configured).expanduser()
         return (PROJECT_ROOT / path).resolve() if not path.is_absolute() else path.resolve()
-    return PROJECT_ROOT / "kompta.sqlite3"
+    return PROJECT_ROOT / "mk.sqlite3"
 
 
 def connect_database(

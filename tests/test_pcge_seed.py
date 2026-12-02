@@ -23,7 +23,7 @@ def test_parse_pcge_page_keeps_account_labels_and_removes_list_bullets():
 
 
 def test_seed_purges_old_accounts_and_auxiliaries_and_builds_hierarchy(tmp_path):
-    database = tmp_path / "kompta.sqlite3"
+    database = tmp_path / "mk.sqlite3"
     with sqlite3.connect(database) as db:
         db.execute(
             """CREATE TABLE pcm_accounts (
@@ -98,7 +98,7 @@ def test_seed_purges_old_accounts_and_auxiliaries_and_builds_hierarchy(tmp_path)
 
 
 def test_seed_rejects_local_divisionary_codes(tmp_path):
-    database = tmp_path / "kompta.sqlite3"
+    database = tmp_path / "mk.sqlite3"
     try:
         seed_database(database, [
             {"account_code": "44110001", "label_fr": "Orange Maroc", "class": 4},

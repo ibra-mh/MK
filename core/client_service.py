@@ -1,4 +1,4 @@
-"""SQLite-backed client and fiscal-year setup for local Kompta dossiers."""
+"""SQLite-backed client and fiscal-year setup for local MK dossiers."""
 from __future__ import annotations
 
 import sqlite3
