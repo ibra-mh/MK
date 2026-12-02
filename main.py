@@ -141,3 +141,4 @@ def styles_css():
 
 
 app.mount("/vendor", StaticFiles(directory=WEB_ROOT / "vendor"), name="vendor")
+app.mount("/assets", StaticFiles(directory=WEB_ROOT / "assets"), name="assets")
