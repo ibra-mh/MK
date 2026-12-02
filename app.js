@@ -1,6 +1,6 @@
 
 // ===== MK TAX ENGINE (Python/FastAPI backend) CONNECTION =====
-// Start the backend first: `python run.py` inside mk_tax_export/
+// Start the backend first: `python run.py` inside the MK project folder.
 // It must be running at this address for export buttons to work.
 // Served over http(s) the app is same-origin; only file:// falls back to the loopback backend.
 const MK_API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '';

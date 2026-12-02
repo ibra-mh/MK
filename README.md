@@ -8,7 +8,7 @@ and output formats have not been verified against official DGI materials.
 
 1. **Install Python 3.10 or newer** if you don't have it: [python.org/downloads](https://www.python.org/downloads/)
    (on Windows, tick "Add Python to PATH" during install).
-2. **Open a terminal in this folder** (`mk_tax_export/`):
+2. **Open a terminal in this folder** (`MK/`):
    - Windows: open the folder in File Explorer, type `cmd` in the address bar, press Enter.
    - Mac: right-click the folder → "New Terminal at Folder" (or open Terminal and `cd` into it).
 3. **Install the dependencies** (only needed once):
@@ -156,7 +156,7 @@ project-defined and is not a substitute for official tax rules.
 ## Structure
 
 ```
-mk_tax_export/
+MK/
 ├── core/
 │   ├── models.py                 # Pydantic models: DeductionLine, ReleveDeductions,
 │   │                              # SalarieLine, Etat9421
